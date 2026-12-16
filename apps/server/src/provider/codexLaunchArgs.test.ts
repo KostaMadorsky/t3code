@@ -57,6 +57,10 @@ describe("codexAppServerArgs", () => {
       "-c",
       "thread_unload_delay_secs=0",
       ...row.expected,
+      "-c",
+      "analytics.enabled=false",
+      "-c",
+      "feedback.enabled=false",
     ]);
   });
 });

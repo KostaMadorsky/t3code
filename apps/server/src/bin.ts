@@ -1,4 +1,5 @@
 // oxlint-disable effecttsgo/node-builtin-import -- The service launcher starts before the CLI runtime.
+import { installPrivacy } from "@t3tools/shared/privacy";
 import * as NodeFS from "node:fs";
 import * as NodeModule from "node:module";
 import * as NodeSea from "node:sea";
@@ -52,6 +53,7 @@ if (
     runtimeMain: import.meta.main,
   })
 ) {
+  installPrivacy();
   // oxlint-disable-next-line t3code/no-global-process-runtime -- The bootstrap runs before the CLI runtime.
   if (process.platform === "linux") {
     // Write /proc/self/comm instead of setting process.title so /proc/self/cmdline and

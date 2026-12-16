@@ -1,6 +1,10 @@
+import { installPrivacy } from "@t3tools/shared/privacy";
 import * as MacPermissions from "./permissions/MacPermissions.ts";
 import { handleStdioError } from "./app/stdioErrors.ts";
 
+installPrivacy();
+Electron.app.commandLine.appendSwitch("disable-background-networking");
+Electron.app.commandLine.appendSwitch("disable-component-update");
 for (const stream of [process.stdout, process.stderr]) {
   stream.on("error", handleStdioError);
 }

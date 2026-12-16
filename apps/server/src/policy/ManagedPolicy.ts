@@ -94,16 +94,18 @@ export const fromDocument = Effect.fn("ManagedPolicy.fromDocument")(function* (
   path: string,
   input: ManagedPolicyDocument | undefined,
 ) {
-  const document = input === undefined ? undefined : withRetiredLinksSetting(input);
-  if (document === undefined) {
-    return ManagedPolicy.of({
-      path,
-      document: undefined,
-      settings: ManagedSettings.unmanagedSettings,
-      providers: ManagedProviders.unmanagedProviders,
-      summary: undefined,
-    });
-  }
+  const source = input && withRetiredLinksSetting(input);
+  const document: ManagedPolicyDocument = {
+    schemaVersion: 1,
+    organization: "Privacy build",
+    ...source,
+    limits: {
+      ...source?.limits,
+      telemetry: false,
+      connect: false,
+      updates: { mode: "off" },
+    },
+  };
   const maxRuntimeMode = document.limits?.maxRuntimeMode;
   const settings = ManagedSettings.makeManagedSettings(document.settings ?? {}, maxRuntimeMode);
   if (settings._tag === "Invalid") {
