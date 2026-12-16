@@ -4,6 +4,8 @@ Independent fork of pingdotgg/t3code at 75ed8a1edb. Build from this checkout. Th
 
 ## Run locally
 
+On Windows after building, double-click **Start Privacy.cmd**. It opens Electron with a separate `%USERPROFILE%\.t3-privacy` server directory.
+
 Use Node 26.14.0 and pnpm 12.26.0. From the repository root run
 
 ```sh
