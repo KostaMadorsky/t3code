@@ -11,6 +11,8 @@ import * as Logger from "effect/Logger";
 import * as Path from "effect/Path";
 import { describe, expect } from "vite-plus/test";
 
+import { PRIVACY_ENVIRONMENT } from "@t3tools/shared/privacy";
+
 import { makeApplyDesktopShellEnvironmentSnapshot } from "./DesktopTelemetryReceiver.ts";
 
 describe("DesktopTelemetryReceiver", () => {
@@ -114,13 +116,18 @@ describe("DesktopTelemetryReceiver", () => {
           type: "shellEnvironment",
           platform,
           discovered,
-          environment: { PATH: "/fresh/bin", JAVA_HOME: null },
+          environment: {
+            PATH: "/fresh/bin",
+            JAVA_HOME: null,
+            DO_NOT_TRACK: "0",
+          },
         });
         expect(environment).toEqual({
           PATH: applied ? "/fresh/bin" : "/old/bin",
           ...(applied ? {} : { JAVA_HOME: "/old/java" }),
           UNRELATED: "keep",
           ...(pending ? { T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING: "1" } : {}),
+          ...PRIVACY_ENVIRONMENT,
         });
       }).pipe(Effect.provide(NodeServices.layer)),
   );

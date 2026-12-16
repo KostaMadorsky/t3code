@@ -61,6 +61,8 @@ describe("codexAppServerArgs", () => {
       "analytics.enabled=false",
       "-c",
       "feedback.enabled=false",
+      "-c",
+      "check_for_update_on_startup=false",
     ]);
   });
 });

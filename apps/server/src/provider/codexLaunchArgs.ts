@@ -32,6 +32,8 @@ export const codexAppServerArgs = (launchArgs?: string, strictConfigVersion?: st
     "analytics.enabled=false",
     "-c",
     "feedback.enabled=false",
+    "-c",
+    "check_for_update_on_startup=false",
   ];
 };
 

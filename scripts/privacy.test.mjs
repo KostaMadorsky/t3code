@@ -29,3 +29,31 @@ NodeTest.test("only local and selected provider hosts are allowed", async () => 
     );
   }
 });
+
+NodeTest.test("outside variables cannot re-enable telemetry or exporters", async () => {
+  const { applyPrivacyEnvironment } = await import("../packages/shared/src/privacy.ts");
+  const environment = {
+    DO_NOT_TRACK: "0",
+    DISABLE_TELEMETRY: "",
+    OTEL_EXPORTER_OTLP_ENDPOINT: "https://collector.example.org",
+    otel_exporter_otlp_headers: "x=1",
+    COPILOT_OTEL_ENABLED: "true",
+    CLAUDE_CODE_ENABLE_TELEMETRY: "1",
+    OPENCODE_AUTO_SHARE: "true",
+    PATH: "/bin",
+  };
+  applyPrivacyEnvironment(environment);
+  NodeAssert.equal(environment.DO_NOT_TRACK, "1");
+  NodeAssert.equal(environment.DISABLE_TELEMETRY, "1");
+  NodeAssert.equal(environment.OTEL_SDK_DISABLED, "true");
+  NodeAssert.equal(environment.PATH, "/bin");
+  for (const name of [
+    "OTEL_EXPORTER_OTLP_ENDPOINT",
+    "otel_exporter_otlp_headers",
+    "COPILOT_OTEL_ENABLED",
+    "CLAUDE_CODE_ENABLE_TELEMETRY",
+    "OPENCODE_AUTO_SHARE",
+  ]) {
+    NodeAssert.equal(name in environment, false, name);
+  }
+});
