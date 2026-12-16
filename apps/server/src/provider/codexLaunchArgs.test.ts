@@ -57,21 +57,27 @@ describe("codexAppServerArgs", () => {
       "-c",
       "thread_unload_delay_secs=0",
       ...row.expected,
-      "-c",
-      "analytics.enabled=false",
-      "-c",
-      "feedback.enabled=false",
-      "-c",
-      "check_for_update_on_startup=false",
+      ...privacyArgs,
     ]);
   });
 });
+
+const privacyArgs = [
+  "-c",
+  "analytics.enabled=false",
+  "-c",
+  "feedback.enabled=false",
+  "-c",
+  "check_for_update_on_startup=false",
+  "-c",
+  "otel.exporter=none",
+];
 
 describe("codexExecLaunchArgs", () => {
   it("keeps shared codex flags and omits app-server-only flags", () => {
     NodeAssert.deepStrictEqual(
       codexExecLaunchArgs('--strict-config --enable foo --listen off --config model="gpt 5"'),
-      ["--strict-config", "--enable", "foo", "--config", "model=gpt 5"],
+      ["--strict-config", "--enable", "foo", "--config", "model=gpt 5", ...privacyArgs],
     );
   });
 });

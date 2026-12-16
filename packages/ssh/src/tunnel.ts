@@ -385,7 +385,9 @@ function probe() {
 })().catch(() => process.exit(1));
 `;
 
-const REMOTE_NODE_ENV_SCRIPT = `prepend_path_if_dir() {
+// The remote runs the official t3 release; these turn off its analytics and exporters.
+const REMOTE_NODE_ENV_SCRIPT = `export DO_NOT_TRACK=1 T3CODE_TELEMETRY_ENABLED=false OTEL_SDK_DISABLED=true
+prepend_path_if_dir() {
   if [ -d "$1" ]; then
     case ":$PATH:" in
       *":$1:"*) ;;

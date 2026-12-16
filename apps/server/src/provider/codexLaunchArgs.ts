@@ -3,6 +3,18 @@ import { compareSemverVersions, parseSemver } from "@t3tools/shared/semver";
 
 const T3CODE_CODEX_LAUNCH_ARGS_ENV = "T3CODE_CODEX_LAUNCH_ARGS";
 
+// Last, so a launch argument cannot turn these back on. Codex rejects unknown keys.
+const CODEX_PRIVACY_ARGS = [
+  "-c",
+  "analytics.enabled=false",
+  "-c",
+  "feedback.enabled=false",
+  "-c",
+  "check_for_update_on_startup=false",
+  "-c",
+  "otel.exporter=none",
+];
+
 export const resolveCodexLaunchArgs = (
   launchArgs?: string,
   environment: NodeJS.ProcessEnv = process.env,
@@ -28,12 +40,7 @@ export const codexAppServerArgs = (launchArgs?: string, strictConfigVersion?: st
     "app-server",
     ...(setUnloadDelay ? ["-c", "thread_unload_delay_secs=0"] : []),
     ...args,
-    "-c",
-    "analytics.enabled=false",
-    "-c",
-    "feedback.enabled=false",
-    "-c",
-    "check_for_update_on_startup=false",
+    ...CODEX_PRIVACY_ARGS,
   ];
 };
 
@@ -94,8 +101,12 @@ const omitFeatureEnables = (args: ReadonlyArray<string>, features: ReadonlySet<s
     return !(args[index - 1] === "--enable" && features.has(arg));
   });
 
-export const codexExecLaunchArgs = (launchArgs?: string) =>
-  omitFeatureEnables(filterLaunchArgs(launchArgs, EXEC_FILTER), EXEC_DISABLED_FEATURES);
+export const codexExecLaunchArgs = (launchArgs?: string) => [
+  ...omitFeatureEnables(filterLaunchArgs(launchArgs, EXEC_FILTER), EXEC_DISABLED_FEATURES),
+  ...CODEX_PRIVACY_ARGS,
+];
 
-export const codexMcpListLaunchArgs = (launchArgs?: string) =>
-  omitFeatureEnables(filterLaunchArgs(launchArgs, MCP_LIST_FILTER), MCP_LIST_DISABLED_FEATURES);
+export const codexMcpListLaunchArgs = (launchArgs?: string) => [
+  ...omitFeatureEnables(filterLaunchArgs(launchArgs, MCP_LIST_FILTER), MCP_LIST_DISABLED_FEATURES),
+  ...CODEX_PRIVACY_ARGS,
+];
